@@ -1,53 +1,75 @@
-# cct - Personal Cloud Drive
+# Cloud Drive (cct)
 
-A modern, full-stack, self-hosted personal cloud storage and file management platform built with **Spring Boot 3 (Java 21)** and **React 18**.
+> Self-hosted personal cloud storage with Google-Drive-style file management, built with **Spring Boot 3 (Java 21)** and **React 18**.
 
----
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?logo=springboot&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Tailwind](https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white)
 
 ## Features
 
-- **Authentication & Security:** Real registration & login with BCrypt password hashing and stateless JWT tokens.
-- **Storage Isolation:** Dedicated, guarded workspaces per user with path traversal (CWE-22) prevention.
-- **Quota & Categorical Analytics:** 500 MB default storage quota with category breakdown (Documents, Images, Video, Audio, Code, Archives, Others).
-- **Google Drive Parity:**
-  - Dynamic hierarchical folder tree with breadcrumb navigation.
-  - Folder color-coding (8 customizable palettes).
-  - Multi-file drag-and-drop upload and blank document authoring (.txt, .md, .js, .html, .json).
-  - Folder ZIP streaming (`streamFolderAsZip`) and multi-select batch ZIP streaming (`streamMultipleFilesAsZip`).
-  - File Version History with revision tracking and 1-click snapshot rollback.
-  - In-browser code and markdown editor with live editing.
-  - Multimedia lightbox previews (images, HTML5 video player, HTML5 audio player, and PDF iframe embed).
-  - Recycle Bin (soft-delete) with individual restoration and permanent empty.
-  - Public expiring share links with anonymous download capabilities.
-  - User-to-user collaboration ("Shared with Me") with VIEW and EDIT permissions.
-  - Audit activity logs with relative timestamps.
+**Security**
+- Registration and login with BCrypt hashing and stateless JWT
+- Per-user isolated storage with path-traversal (CWE-22) protection
+- 500 MB default quota with category breakdown (documents, images, video, audio, code, archives, other)
 
----
+**File management**
+- Folder tree with breadcrumbs and 8 folder colours
+- Multi-file drag-and-drop upload; create `.txt`, `.md`, `.js`, `.html`, `.json` files in place
+- Folder and multi-select **ZIP streaming** downloads
+- **Version history** with one-click rollback
+- In-browser code / Markdown editor
+- Previews for images, video, audio and PDF
+- **Recycle bin** with restore and permanent delete
+- **Public expiring share links** and user-to-user sharing (VIEW / EDIT)
+- Audit activity log
 
-## Tech Stack
+## Architecture
 
-- **Frontend:** React 18, Vite, Tailwind CSS, Lucide Icons.
-- **Backend:** Spring Boot 3.3.5, Java 21, Spring Security, Spring Data JPA, H2 Database.
-
----
-
-## Quick Start (Windows)
-
-Double-click `start-drive.bat` or run in PowerShell:
-```powershell
-.\start-drive.ps1
+```mermaid
+flowchart LR
+    UI[React + Vite + Tailwind] -->|REST /api, JWT| API[Spring Boot]
+    API --> SEC[Spring Security]
+    API --> JPA[Spring Data JPA] --> H2[(H2 database)]
+    API --> FS[(Per-user file storage)]
 ```
 
-- **Frontend:** http://localhost:5173
-- **Backend API:** http://localhost:8080/api
-- **H2 Console:** http://localhost:8080/h2-console
+## Project structure
 
-### Default Admin Credentials:
-- **Username:** `admin`
-- **Password:** `admin123`
-*(Or click "Create Account" on the login screen to register your own account).*
+```
+cct/
+├── backend/                 # Spring Boot (Maven)
+│   └── src/main/java/com/clouddrive/
+│       ├── controller/  service/  repository/  entity/  dto/
+│       ├── security/    config/   storage/
+├── src/                     # React frontend (components, hooks, services, utils)
+├── server/storage/          # storage adapters (TypeScript)
+├── tests/                   # storage tests
+├── docs/                    # Google Cloud deployment and reCAPTCHA guides
+├── start.sh, start-drive.bat, start-drive.ps1, stop.sh
+└── .env.example
+```
 
----
+## Quick start
+
+**Windows:** double-click `start-drive.bat`, or run `.\start-drive.ps1`.
+**Linux / macOS:** `./start.sh` (stop with `./stop.sh`).
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend API | http://localhost:8080/api |
+| H2 console | http://localhost:8080/h2-console |
+
+Default admin: `admin` / `admin123` (override with `ADMIN_PASSWORD` in `.env`), or register a new account on the login screen.
+
+> Change the default admin password before exposing the app to a network.
+
+## Deployment
+
+Step-by-step guides are in [`docs/`](docs): [Google Cloud deployment](docs/GOOGLE_CLOUD_DEPLOYMENT_GUIDE.md), [reCAPTCHA setup](docs/GOOGLE_CLOUD_RECAPTCHA_GUIDE.md) and [deploying without billing](docs/GOOGLE_CLOUD_WITHOUT_BILLING_GUIDE.md).
 
 ## License
-MIT License.
+
+MIT, see [LICENSE](LICENSE).
